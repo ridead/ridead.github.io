@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Validar certificado | RIDEAD</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap">
+<style>
+:root{--azul:#24375f;--azul2:#182746;--oro:#e0b146;--vino:#5e0842;--tinta:#1d2433;--gris:#566076;--linea:#d9deea;--ok:#17663a;--mal:#a3231d}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--tinta);font:500 16px/1.5 Montserrat,"Segoe UI",Arial,sans-serif}
+main{display:flex;flex-direction:column;max-width:940px;margin:0 auto;padding:20px 20px 40px}
+#marca{display:none;padding:6px 0 18px}#marca img{display:block;width:204px;height:60px}
+.buscador{position:relative;overflow:hidden;padding:34px 40px 30px;border-radius:14px;background:var(--azul);color:#fff}
+.buscador>*{position:relative}
+.buscador svg.fig{position:absolute;right:0;top:0;height:100%;width:auto}
+h1{margin:0;font-size:1.75rem;font-weight:800;line-height:1.2}
+.guia{margin:6px 0 20px;color:#dbe2f0}
+form{display:flex;max-width:620px;padding:6px;border-radius:10px;background:#fff}
+form:focus-within{box-shadow:0 0 0 4px var(--oro)}
+input{flex:1;min-width:0;height:50px;padding:0 14px;border:0;outline:0;background:none;color:var(--tinta);font:600 1.05rem Montserrat,"Segoe UI",Arial,sans-serif}
+input::placeholder{color:#667085;font-weight:500}
+button{height:50px;padding:0 28px;border:0;border-radius:7px;background:var(--oro);color:var(--azul2);font:700 1rem Montserrat,"Segoe UI",Arial,sans-serif;cursor:pointer}
+button:hover{background:#ecc365}button:disabled{opacity:.65;cursor:wait}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--azul2);outline-offset:2px}
+.ayuda{margin:12px 0 0;font-size:.875rem;color:#dbe2f0}.ayuda b{color:#fff;font-weight:600;white-space:nowrap}
+#mensaje{margin:0;padding:22px 2px 12px;font-weight:600;color:var(--gris)}#mensaje:empty{display:none}
+#mensaje.error{margin-top:18px;padding:14px 18px;border-radius:10px;background:#fbe9e7;color:var(--mal)}
+.cert{position:relative;overflow:hidden;margin:0 0 16px;padding:26px 30px 28px;border:1px solid var(--linea);border-radius:14px;background:#fff}
+.cert svg.fig{position:absolute;right:0;top:0;width:150px;height:auto}
+.estado{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ok)}
+.estado svg{width:34px;height:34px;flex:none}
+.anulado .estado{color:var(--mal)}
+h2{margin:18px 0 2px;padding-right:110px;font-size:1.5rem;font-weight:800;line-height:1.25;color:var(--azul);overflow-wrap:anywhere}
+.curso{margin:0;padding-right:90px;font-weight:700;color:var(--vino)}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 24px;margin:22px 0 0;padding-top:20px;border-top:1px solid var(--linea)}
+dt{font-size:.84rem;color:var(--gris)}dd{margin:1px 0 0;font-weight:700;overflow-wrap:anywhere}
+.cod{grid-column:span 2}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:2px solid var(--azul);border-radius:8px;background:var(--azul);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--azul2)}.btn.sec{background:#fff;color:var(--azul)}.btn.sec:hover{background:#eef1f7}
+.espera{height:250px;border:1px solid var(--linea);border-radius:14px;background:#f1f3f8;animation:late 1.1s ease-in-out infinite alternate}
+@keyframes late{to{background:#e4e8f1}}
+/* Vista del QR: logo arriba, resultado primero y el buscador al final. */
+.qr #marca{display:block}.qr .buscador{order:9;margin-top:14px;padding:24px 30px}.qr h1{font-size:1.2rem}.qr #mensaje:not(.error){display:none}
+@media(max-width:640px){main{padding:12px 12px 28px}.buscador{padding:26px 18px 22px}.buscador svg.fig{display:none}h1{font-size:1.4rem}
+ form{flex-direction:column;gap:6px}input{flex:none;width:100%}.cert{padding:20px 18px}.cert svg.fig{width:84px}.cert svg.fig path:last-child{display:none}h2{font-size:1.22rem;padding-right:0;margin-top:22px}.curso{padding-right:0}
+ dl{grid-template-columns:1fr 1fr;gap:14px 16px}.acciones .btn{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){.espera{animation:none}}
+</style>
+</head>
+<body>
+<main id="pagina">
+  <div id="marca"><img alt="RIDEAD, Red de Innovación, Desarrollo y Educación" src="data:image/png;base64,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"></div>
+  <section class="buscador">
+    <svg class="fig" viewBox="0 0 260 240" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path fill="#182746" d="M260 0v240L120 120 200 0z"/><path fill="#e0b146" d="M176 34l48 28-48 28zM224 150l36 21v-42z"/><path fill="#304a7d" d="M224 90l36-21v42zM168 176l42 24-42 24z"/></svg>
+    <h1 id="titulo">Verifique un certificado</h1>
+    <p class="guia" id="guia">Escriba el DNI del participante o el código del certificado.</p>
+    <form id="formulario">
+      <input id="searchInput" aria-labelledby="guia" placeholder="DNI o código" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40">
+      <button id="boton" type="submit">Buscar</button>
+    </form>
+    <p class="ayuda">El código está impreso junto al QR. Por ejemplo: <b>RID-2026-K7QM4XPA</b> o <b>CV-0001C0042024</b></p>
+  </section>
+  <p id="mensaje" role="status" aria-live="polite"></p>
+  <section id="resultados" aria-label="Resultados"></section>
+</main>
+<template id="figura"><svg class="fig" viewBox="0 0 150 110" aria-hidden="true"><path fill="#24375f" d="M84 0h66v76z"/><path fill="#e0b146" d="M62 0h22l66 76v24z"/><path fill="#24375f" d="M34 12l22 13-22 13z"/></svg></template>
+<template id="sello"><svg viewBox="0 0 34 34" aria-hidden="true"><path fill="currentColor" d="M17 1l4.3 3.100 5.3-.2 1.5 5.100 4.400 3-1.900 5 1.900 5-4.400 3-1.5 5.100-5.3-.2L17 33l-4.3-3.100-5.3.2-1.5-5.100-4.400-3 1.900-5-1.900-5 4.400-3 1.5-5.100 5.3.2z"/><path class="trazo" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></template>
+<script>
+// Dirección del buscador publicado en Apps Script. Si algún día cambia, se corrige solo aquí
+// y todos los QR ya impresos siguen funcionando.
+var SERVIDOR = 'https://script.google.com/macros/s/AKfycbwFIWnXLIw17XMGYp8rS1F9C9Vvi3hCJ5PrNSbnDtsR1-KAooySWcs5K6msrfdK_XA/exec';
+
+var $ = function (i) { return document.getElementById(i); };
+var campo = $('searchInput'), boton = $('boton'), mensaje = $('mensaje'), lista = $('resultados');
+
+function avisar(texto, error) {
+  mensaje.textContent = texto;
+  mensaje.className = error ? 'error' : '';
+}
+function nodo(etiqueta, clase, texto) {
+  var n = document.createElement(etiqueta);
+  if (clase) n.className = clase;
+  if (texto) n.textContent = texto;
+  return n;
+}
+function dibujo(id) { return $(id).content.firstElementChild.cloneNode(true); }
+
+function buscar() {
+  var valor = campo.value.trim();
+  lista.textContent = '';
+  if (!valor) { avisar('Escriba un DNI o un código de certificado.', true); campo.focus(); return; }
+  boton.disabled = true;
+  avisar('Buscando...');
+  lista.appendChild(nodo('div', 'espera'));
+  // credentials 'omit': no envía las cuentas de Google abiertas, así Google no desvía a /u/1/.
+  fetch(SERVIDOR + '?api=1&valor=' + encodeURIComponent(valor), { credentials: 'omit' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (r) { lista.textContent = ''; mostrar(r); })
+    .catch(function () {
+      lista.textContent = '';
+      avisar('No se pudo consultar en este momento. Revise su conexión e intente de nuevo.', true);
+    })
+    .then(function () { boton.disabled = false; });
+}
+function mostrar(r) {
+  if (!r || !r.success) {
+    avisar(r ? r.mensaje + ' Revise que esté bien escrito.' : 'No se obtuvo respuesta. Intente de nuevo.', true);
+    return;
+  }
+  avisar(r.datos.length === 1 ? '1 certificado encontrado' : r.datos.length + ' certificados encontrados');
+  r.datos.forEach(function (c) { lista.appendChild(tarjeta(c)); });
+}
+function tarjeta(c) {
+  var caja = nodo('article', 'cert' + (c.anulado ? ' anulado' : ''));
+  caja.appendChild(dibujo('figura'));
+  var estado = nodo('div', 'estado'), sello = dibujo('sello');
+  sello.querySelector('.trazo').setAttribute('d', c.anulado ? 'M12 12l10 10M22 12L12 22' : 'M10.5 17.5l4.5 4.5 8.5-9.5');
+  estado.appendChild(sello);
+  estado.appendChild(nodo('span', '', c.anulado ? 'Certificado anulado' : 'Certificado válido'));
+  caja.appendChild(estado);
+  caja.appendChild(nodo('h2', '', c.apellidosNombres));
+  caja.appendChild(nodo('p', 'curso', c.curso));
+  var dl = nodo('dl');
+  [['Inicio del curso', c.inicio], ['Término del curso', c.termino],
+   ['Duración', c.horas && c.horas + ' horas'], ['DNI', c.dni],
+   ['Código', c.codigoCertificado, 'cod'], ['Calificación', c.calificacion],
+   ['Fecha de emisión', c.emision]].forEach(function (x) {
+    if (!x[1]) return;
+    var d = nodo('div', x[2]);
+    d.appendChild(nodo('dt', '', x[0]));
+    d.appendChild(nodo('dd', '', x[1]));
+    dl.appendChild(d);
+  });
+  caja.appendChild(dl);
+  var id = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)/.exec(c.enlace || '');
+  if (id) {
+    var acc = nodo('div', 'acciones');
+    [['Ver certificado', 'https://drive.google.com/file/d/' + id[1] + '/view', 'btn'],
+     ['Descargar PDF', 'https://drive.google.com/uc?export=download&id=' + id[1], 'btn sec']].forEach(function (x) {
+      var a = nodo('a', x[2], x[0]);
+      a.href = x[1]; a.target = '_blank'; a.rel = 'noopener';
+      acc.appendChild(a);
+    });
+    caja.appendChild(acc);
+  }
+  return caja;
+}
+$('formulario').addEventListener('submit', function (e) { e.preventDefault(); buscar(); });
+
+// Al escanear el QR, la dirección trae ?codigo=CODIGO y se consulta sola.
+var codigoQr = new URLSearchParams(location.search).get('codigo');
+if (codigoQr) {
+  $('pagina').className = 'qr';
+  $('titulo').textContent = 'Verificar otro certificado';
+  campo.value = codigoQr;
+  buscar();
+}
+</script>
+</body>
+</html>
